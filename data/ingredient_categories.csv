@@ -93,3 +93,51 @@ fragrance,fragrance
 parfum,fragrance
 fragrance/parfum,fragrance
 essential oil blend,fragrance
+water/eau/aqua,water
+water/aqua/eau,water
+deionized water,water
+linalool,fragrance
+limonene,fragrance
+coumarin,fragrance
+citronellol,fragrance
+vanillin,fragrance
+alpha-isomethyl ionone,fragrance
+linalyl acetate,fragrance
+tetramethyl acetyloctahydronaphthalenes,fragrance
+glycereth-2 cocoate,surfactant
+sodium c14-16 olefin sulfonate,surfactant
+benzoic acid,preservative
+phytic acid,ph_adjuster
+c9-12 alkane,emollient
+coco-caprylate/caprate,emollient
+hydrogenated ethylhexyl olivate,emollient
+polyquaternium-7,conditioning_agent
+polyquaternium-11,conditioning_agent
+stearalkonium chloride,conditioning_agent
+glycol distearate,thickener
+pentylene glycol,humectant
+dipropylene glycol,humectant
+caramel,colorant
+honey/mel/miel,humectant
+methyl gluceth-10,humectant
+aspartic acid,protein
+alanine,protein
+threonine,protein
+valine,protein
+isoleucine,protein
+phenylalanine,protein
+proline,protein
+glycine,protein
+histidine,protein
+serine,protein
+cocamidopropyl hydroxysultaine,surfactant
+ppg-1 trideceth-6,surfactant
+paraffinum liquidum,emollient
+polyquaternium-32,conditioning_agent
+cyamopsis tetragonoloba gum,thickener
+tetrasodium edta,preservative
+menthol,fragrance
+pinene,fragrance
+geraniol,fragrance
+citral,fragrance
+trimethylcyclopentenyl methylisopentenol,fragrance

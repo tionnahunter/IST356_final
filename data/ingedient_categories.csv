@@ -1,0 +1,95 @@
+ingredient,category
+water,water
+aqua,water
+eau,water
+aqua/water/eau,water
+glycerin,humectant
+vegetable glycerin,humectant
+propanediol,humectant
+butylene glycol,humectant
+propylene glycol,humectant
+sodium pca,humectant
+sodium hyaluronate,humectant
+hyaluronic acid,humectant
+panthenol,humectant
+honey,humectant
+sorbitol,humectant
+urea,humectant
+aloe barbadensis leaf juice,humectant
+aloe vera,humectant
+aloe vera juice,humectant
+aloe barbadensis leaf extract,humectant
+hydrolyzed keratin,protein
+hydrolyzed wheat protein,protein
+hydrolyzed soy protein,protein
+hydrolyzed silk,protein
+hydrolyzed rice protein,protein
+hydrolyzed oat protein,protein
+hydrolyzed collagen,protein
+keratin,protein
+silk amino acids,protein
+wheat amino acids,protein
+arginine,protein
+shea butter,butter
+cocoa butter,butter
+mango butter,butter
+murumuru butter,butter
+cupuacu butter,butter
+kokum butter,butter
+coconut oil,oil
+olive oil,oil
+jojoba oil,oil
+castor oil,oil
+avocado oil,oil
+argan oil,oil
+sweet almond oil,oil
+sunflower seed oil,oil
+grapeseed oil,oil
+black seed oil,oil
+mineral oil,emollient
+petrolatum,emollient
+squalane,emollient
+isopropyl myristate,emollient
+caprylic/capric triglyceride,emollient
+dimethicone,silicone
+amodimethicone,silicone
+cyclopentasiloxane,silicone
+cetyl alcohol,fatty_alcohol
+cetearyl alcohol,fatty_alcohol
+stearyl alcohol,fatty_alcohol
+behenyl alcohol,fatty_alcohol
+behentrimonium chloride,conditioning_agent
+behentrimonium methosulfate,conditioning_agent
+cetrimonium chloride,conditioning_agent
+stearamidopropyl dimethylamine,conditioning_agent
+guar hydroxypropyltrimonium chloride,conditioning_agent
+polyquaternium-10,conditioning_agent
+sodium lauryl sulfate,surfactant
+sodium laureth sulfate,surfactant
+ammonium lauryl sulfate,surfactant
+cocamidopropyl betaine,surfactant
+decyl glucoside,surfactant
+coco-glucoside,surfactant
+sodium cocoyl isethionate,surfactant
+polysorbate 20,surfactant
+polysorbate 60,surfactant
+phenoxyethanol,preservative
+potassium sorbate,preservative
+sodium benzoate,preservative
+ethylhexylglycerin,preservative
+benzyl alcohol,preservative
+methylparaben,preservative
+propylparaben,preservative
+caprylyl glycol,preservative
+tocopherol,preservative
+tocopheryl acetate,preservative
+citric acid,ph_adjuster
+lactic acid,ph_adjuster
+sodium hydroxide,ph_adjuster
+xanthan gum,thickener
+carbomer,thickener
+hydroxyethylcellulose,thickener
+fragrance,fragrance
+parfum,fragrance
+fragrance/parfum,fragrance
+essential oil blend,fragrance

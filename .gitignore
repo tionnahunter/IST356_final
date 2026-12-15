@@ -162,3 +162,5 @@ cython_debug/
 #.idea/
 
 
+cache/*.json
+__pycache__/

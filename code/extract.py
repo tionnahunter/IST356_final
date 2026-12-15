@@ -1,6 +1,7 @@
 """EXTRACT: pull product data from Shopify-style /products.json feeds, with caching."""
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 
@@ -36,6 +37,40 @@ def cached_get_json(url, params=None):
     return data
 
 
+SKIP_HANDLES = re.compile(r"bundle|kit|set|clone|candle|gift|duo|trio|collection|pack|bag", re.I)
+
+
+def cached_get_text(url):
+    """Same idea as cached_get_json, but for HTML pages (stored inside a .json wrapper)."""
+    CACHE_DIR.mkdir(exist_ok=True)
+    key = hashlib.md5(url.encode("utf-8")).hexdigest()
+    cache_file = CACHE_DIR / f"{key}.json"
+    if cache_file.exists():
+        return json.loads(cache_file.read_text(encoding="utf-8"))["text"]
+    print(f"fetching page: {url}")
+    response = requests.get(url, headers=HEADERS, timeout=15)
+    response.raise_for_status()
+    cache_file.write_text(json.dumps({"text": response.text}), encoding="utf-8")
+    time.sleep(1)
+    return response.text
+
+
+def add_product_pages(products, sites=None):
+    """The feed has no full ingredient lists, so fetch each single product's page.
+    Bundles/kits are skipped (they don't have one list). Failures are skipped, not fatal."""
+    sites = sites or SITES
+    for p in products:
+        p["page_html"] = ""
+        if SKIP_HANDLES.search(p.get("handle", "")):
+            continue
+        url = f"{sites[p['brand']]}/products/{p['handle']}"
+        try:
+            p["page_html"] = cached_get_text(url)
+        except requests.RequestException as e:
+            print(f"skipped {url}: {e}")
+    return products
+
+
 def fetch_brand_products(brand, base_url, max_pages=20):
     """Page through /products.json until a page comes back empty."""
     products = []
@@ -64,4 +99,4 @@ def extract_all(sites=None):
         brand_products = fetch_brand_products(brand, base_url)
         print(f"{brand}: {len(brand_products)} products")
         all_products.extend(brand_products)
-    return all_products
+    return add_product_pages(all_products, sites)

@@ -6,14 +6,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "code"))
 import extract
 import transform
 
-
-def test_extract_ingredients_finds_list():
-    html_text = "<p>Great curls.</p><p><strong>Ingredients:</strong> Water, Shea Butter, Glycerin.</p><p>Directions: apply.</p>"
-    assert transform.extract_ingredients(html_text) == "Water, Shea Butter, Glycerin."
+FULL = ("Aqua, Cetearyl Alcohol, Glycerin, Shea Butter, Hydrolyzed Keratin, Behentrimonium Chloride, "
+        "Panthenol, Fragrance/Parfum, Phenoxyethanol, Citric Acid")
 
 
-def test_extract_ingredients_returns_empty_when_missing():
-    assert transform.extract_ingredients("<p>No list here</p>") == ""
+def test_extract_ingredients_finds_full_list_on_page():
+    page = f"<script>var a = 1, 2, 3, 4, 5, 6, 7, 8, 9;</script><h3>Ingredients</h3><div>{FULL}.</div><p>Free shipping, returns, gifts.</p>"
+    result = transform.extract_ingredients(page)
+    assert result.startswith("Aqua, Cetearyl Alcohol")
+    assert "Citric Acid" in result
+
+
+def test_extract_ingredients_ignores_marketing_text():
+    text = "<p>Formulated with natural ingredients that work together to reduce dryness, flaking, and irritation.</p>"
+    assert transform.extract_ingredients(text) == ""
 
 
 def test_split_ingredients_cleans_text():

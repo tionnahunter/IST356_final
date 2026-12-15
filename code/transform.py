@@ -8,17 +8,15 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 CATEGORY_CSV = ROOT / "data" / "ingredient_categories.csv"
 
-SECTION_WORDS = re.compile(
-    r"^(directions|how to use|key benefits|benefits|free of|made without|caution|warning|size|shipping|results)",
-    re.I,
-)
+ITEM = r"[A-Za-z0-9][A-Za-z0-9 \-\(\)/\.%'\*&]{1,50}"
+LIST_RUN = re.compile(rf"(?:{ITEM}, ){{7,}}{ITEM}")
 
 
 def clean_html(raw):
     """Turn messy body_html into plain text with newlines kept between blocks."""
     if not isinstance(raw, str):
         return ""
-    text = re.sub(r"<\s*(br|/p|/li|/div|/h\d)[^>]*>", "\n", raw, flags=re.I)
+    text = re.sub(r"<\s*(br|/p|/li|/div|/h\d|/ul|/ol|/nav|/section|/header|/footer|/tr|/td|/button|/a)[^>]*>", "\n", raw, flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
@@ -26,24 +24,37 @@ def clean_html(raw):
 
 
 def extract_ingredients(raw_html):
-    """Find the ingredient list inside a product description. Returns '' if none found."""
-    text = clean_html(raw_html)
-    for match in re.finditer(r"\bingredients?\b\s*[:\-]?\s*", text, flags=re.I):
-        lines = text[match.end():].split("\n")
-        collected = []
-        for line in lines:
-            line = line.strip()
-            if not line:
-                if collected:
-                    break
-                continue
-            if collected and SECTION_WORDS.match(line):
-                break
-            collected.append(line)
-        candidate = " ".join(collected)
-        if candidate.count(",") >= 2:  # a real list has several commas
-            return candidate
-    return ""
+    """Find the full ingredient list in a product page (or description).
+    A real list is a run of 8-120 short, comma-separated items. Lists that come right
+    after the word 'Ingredients' are preferred. Returns '' if none found."""
+    if not isinstance(raw_html, str) or not raw_html:
+        return ""
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", raw_html, flags=re.S | re.I)
+    text = clean_html(text)
+    text = re.sub(r",[ \t]*\n[ \t]*", ", ", text)  # a list wrapped onto a new line stays one list
+    text = re.sub(r"[ \t]+", " ", text)  # newlines stay: they mark block boundaries
+    best, best_key = "", (-1, -1)
+    for m in LIST_RUN.finditer(text):
+        items = [i.strip() for i in m.group(0).split(",")]
+        n = len(items)
+        words = sum(len(i.split()) for i in items) / n
+        wordy = sum(1 for i in items if len(re.findall(r"[A-Za-z]", i)) >= 3) / n
+        if not (8 <= n <= 120 and words <= 4 and wordy >= 0.9):
+            continue
+        near_label = "ingredient" in text[max(0, m.start() - 120): m.end() - len(m.group(0)) + len(items[0]) + 1].lower()
+        key = (1 if near_label else 0, n)
+        if key > best_key:
+            candidate = m.group(0)
+            # the first item may have picked up text before the list, e.g. 'Ingredients Aqua'
+            first = items[0]
+            low = first.lower()
+            if "ingredients" in low:
+                cut = low.rindex("ingredients") + len("ingredients")
+                candidate = candidate[candidate.index(first) + cut:]
+            elif len(first.split()) > 3:
+                candidate = candidate.replace(first, " ".join(first.split()[-2:]), 1)
+            best, best_key = candidate.strip(" :-"), key
+    return best
 
 
 def split_ingredients(text):
@@ -94,7 +105,8 @@ def build_products(raw_products):
         lambda v: min(float(x["price"]) for x in v if x.get("price")) if v else None
     )
     df["tags"] = df["tags"].apply(lambda t: ", ".join(t) if isinstance(t, list) else str(t))
-    df["ingredients_raw"] = df["body_html"].apply(extract_ingredients)
+    source = df["page_html"] if "page_html" in df.columns else df["body_html"]
+    df["ingredients_raw"] = source.apply(extract_ingredients)
     df["ingredient_list"] = df["ingredients_raw"].apply(split_ingredients)
     df["n_ingredients"] = df["ingredient_list"].apply(len)
     df["ingredients_clean"] = df["ingredient_list"].apply(lambda xs: ", ".join(xs))
